@@ -1,0 +1,29 @@
+<section id="reviews" class="bg-white/60">
+  <div class="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:py-20">
+    <app-section-heading
+      eyebrow="Word on the street"
+      title="What people order us for"
+      align="center"
+    />
+
+    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+      @for (review of reviews; track review.name) {
+        <figure class="flex flex-col gap-4 rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+          <app-rating-stars [rating]="review.rating" [showValue]="false" />
+          <blockquote class="font-display text-base italic leading-relaxed text-bk-dark">
+            "{{ review.quote }}"
+          </blockquote>
+          <figcaption class="mt-auto flex items-center gap-3 border-t border-bk-primary/10 pt-4">
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-bk-primary/10 font-display text-sm font-medium text-bk-primary">
+              {{ review.name.charAt(0) }}
+            </span>
+            <span>
+              <span class="block text-sm font-semibold text-bk-dark">{{ review.name }}</span>
+              <span class="block text-xs text-bk-text/55">{{ review.role }}</span>
+            </span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>

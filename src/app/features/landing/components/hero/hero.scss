@@ -1,0 +1,43 @@
+.steam-glyph {
+  position: absolute;
+  top: -34px;
+  right: -8px;
+  width: 44px;
+  height: 30px;
+  overflow: visible;
+}
+
+.steam-line {
+  fill: none;
+  stroke: var(--bk-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: bottom center;
+  animation: steam-rise 3.6s ease-in-out infinite;
+}
+
+.steam-line--2 {
+  animation-delay: 0.6s;
+}
+
+.steam-line--3 {
+  animation-delay: 1.2s;
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scaleY(0.85);
+  }
+  25% {
+    opacity: 0.6;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scaleY(1.05);
+  }
+}

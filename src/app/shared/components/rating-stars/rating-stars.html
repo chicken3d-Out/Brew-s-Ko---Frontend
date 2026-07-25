@@ -1,0 +1,16 @@
+<span class="inline-flex items-center gap-1" role="img" [attr.aria-label]="rating() + ' out of 5 stars'">
+  <span class="relative flex text-[15px] leading-none tracking-[1px]">
+    @for (fill of stars(); track $index) {
+      <span class="relative inline-block">
+        <span class="text-bk-dark/15">★</span>
+        <span
+          class="absolute inset-0 overflow-hidden text-bk-accent"
+          [style.width.%]="fill * 100"
+        >★</span>
+      </span>
+    }
+  </span>
+  @if (showValue()) {
+    <span class="font-mono text-xs text-bk-text/60">{{ rating().toFixed(1) }}</span>
+  }
+</span>

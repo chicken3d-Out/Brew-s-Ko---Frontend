@@ -1,0 +1,63 @@
+<header class="sticky top-0 z-50 border-b border-bk-primary/10 bg-[rgba(196,154,108,0.22)] backdrop-blur-md backdrop-saturate-150">
+  <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3 sm:px-8">
+    <a routerLink="/" class="flex items-center gap-2 font-display text-xl font-medium text-bk-dark">
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-full bg-bk-primary text-bk-bg"
+      >
+        <mat-icon class="!text-[18px]">coffee</mat-icon>
+      </span>
+      Brew's Ko
+    </a>
+
+    <nav class="hidden items-center gap-8 text-sm font-medium text-bk-text/80 md:flex">
+      <a routerLink="/menu" routerLinkActive="text-bk-primary" class="transition-colors hover:text-bk-primary">Menu</a>
+      <a routerLink="/" fragment="best-sellers" class="transition-colors hover:text-bk-primary">Best Sellers</a>
+      <a routerLink="/" fragment="about" class="transition-colors hover:text-bk-primary">About</a>
+      <a routerLink="/" fragment="reviews" class="transition-colors hover:text-bk-primary">Reviews</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a
+        routerLink="/cart"
+        class="relative flex h-10 w-10 items-center justify-center rounded-full text-bk-dark transition-colors hover:bg-bk-primary/10"
+        aria-label="Open cart"
+      >
+        <mat-icon>shopping_bag</mat-icon>
+        @if (cart.itemCount() > 0) {
+          <span
+            class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-bk-primary px-1 font-mono text-[11px] font-semibold text-bk-bg"
+          >
+            {{ cart.itemCount() }}
+          </span>
+        }
+      </a>
+
+      <a
+        routerLink="/menu"
+        class="hidden rounded-full bg-bk-primary px-5 py-2.5 text-sm font-semibold text-bk-bg
+               shadow-sm transition-transform hover:scale-105 active:scale-95 sm:inline-block"
+      >
+        Order Now
+      </a>
+
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        class="flex h-10 w-10 items-center justify-center rounded-full text-bk-dark md:hidden"
+        aria-label="Toggle menu"
+      >
+        <mat-icon>{{ mobileMenuOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav class="flex flex-col gap-1 border-t border-bk-primary/10 px-6 py-4 md:hidden">
+      <a routerLink="/menu" (click)="closeMobileMenu()" class="rounded-bk-sm px-3 py-2.5 text-sm font-medium text-bk-text hover:bg-bk-primary/5">Menu</a>
+      <a routerLink="/" fragment="best-sellers" (click)="closeMobileMenu()" class="rounded-bk-sm px-3 py-2.5 text-sm font-medium text-bk-text hover:bg-bk-primary/5">Best Sellers</a>
+      <a routerLink="/" fragment="about" (click)="closeMobileMenu()" class="rounded-bk-sm px-3 py-2.5 text-sm font-medium text-bk-text hover:bg-bk-primary/5">About</a>
+      <a routerLink="/" fragment="reviews" (click)="closeMobileMenu()" class="rounded-bk-sm px-3 py-2.5 text-sm font-medium text-bk-text hover:bg-bk-primary/5">Reviews</a>
+      <a routerLink="/menu" (click)="closeMobileMenu()" class="mt-2 rounded-full bg-bk-primary px-4 py-2.5 text-center text-sm font-semibold text-bk-bg">Order Now</a>
+    </nav>
+  }
+</header>

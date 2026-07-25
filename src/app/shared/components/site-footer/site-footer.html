@@ -1,0 +1,39 @@
+<footer class="border-t border-bk-primary/10 bg-bk-dark text-bk-bg">
+  <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:px-8 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <div class="flex items-center gap-2 font-display text-xl font-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-bk-accent text-bk-dark">
+          <mat-icon class="!text-[18px]">coffee</mat-icon>
+        </span>
+        Brew's Ko
+      </div>
+      <p class="mt-4 max-w-sm text-sm leading-relaxed text-bk-bg/65">
+        Fresh coffee, fresh mood. Small-batch roasted, brewed to order,
+        made for the moments in between.
+      </p>
+    </div>
+
+    <div>
+      <h4 class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-bk-accent">Explore</h4>
+      <ul class="mt-4 space-y-2 text-sm text-bk-bg/75">
+        <li><a routerLink="/menu" class="hover:text-bk-bg">Menu</a></li>
+        <li><a routerLink="/" fragment="about" class="hover:text-bk-bg">About</a></li>
+        <li><a routerLink="/" fragment="reviews" class="hover:text-bk-bg">Reviews</a></li>
+        <li><a routerLink="/login" class="hover:text-bk-bg">Employee Login</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-bk-accent">Visit</h4>
+      <ul class="mt-4 space-y-2 text-sm text-bk-bg/75">
+        <li>Open daily · 7AM – 10PM</li>
+        <li>Santa Fe, Leyte, Philippines</li>
+        <li>hello&#64;brewsko.ph</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10 px-6 py-5 text-center text-xs text-bk-bg/50 sm:px-8">
+    &copy; {{ year }} Brew's Ko. All rights reserved.
+  </div>
+</footer>

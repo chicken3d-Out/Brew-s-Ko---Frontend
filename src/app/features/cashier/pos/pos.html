@@ -1,0 +1,392 @@
+<section class="mx-auto max-w-6xl px-6 py-10 sm:px-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <span class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-bk-secondary">Cashier</span>
+      <h1 class="font-display mt-1 text-3xl font-medium text-bk-dark">Point of Sale</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-bk-text/60">{{ auth.currentUser()?.display_name }}</span>
+      <a
+        routerLink="/profile"
+        class="rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5"
+      >
+        My Profile
+      </a>
+      <button
+        type="button"
+        (click)="logout()"
+        class="rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5"
+      >
+        Log out
+      </button>
+    </div>
+  </div>
+
+  @if (!walkInMode() && activeOrderNumber() === null && draftItems().length === 0) {
+    <div class="mt-8 grid gap-6 sm:grid-cols-2">
+      <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+        <h2 class="font-display text-base font-medium text-bk-dark">Scan order slip</h2>
+
+        <div
+          #scannerEl
+          id="bk-qr-scanner"
+          class="mt-4 aspect-square w-full overflow-hidden rounded-bk-sm bg-bk-dark/5"
+        ></div>
+
+        @if (cameraError()) {
+          <p class="mt-3 text-sm text-red-600">{{ cameraError() }}</p>
+        }
+
+        <div class="mt-4 flex gap-2">
+          @if (!cameraActive()) {
+            <button
+              type="button"
+              (click)="startCamera()"
+              class="flex flex-1 items-center justify-center gap-2 rounded-full bg-bk-primary py-2.5 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+            >
+              <mat-icon class="!text-[18px]">qr_code_scanner</mat-icon>
+              Start camera
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="stopCamera()"
+              class="flex-1 rounded-full border border-bk-primary/25 py-2.5 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+            >
+              Stop camera
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+          <h2 class="font-display text-base font-medium text-bk-dark">Manual entry</h2>
+          <p class="mt-1 text-xs text-bk-text/50">
+            Type the order slip number, e.g. <span class="font-mono">100</span>
+          </p>
+
+          <textarea
+            rows="3"
+            [value]="manualCode()"
+            (input)="manualCode.set($any($event.target).value)"
+            class="mt-3 w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+          ></textarea>
+
+          <button
+            type="button"
+            (click)="submitManualCode()"
+            class="mt-3 w-full rounded-full bg-bk-primary py-2.5 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+          >
+            Look up order
+          </button>
+
+          @if (lookupError()) {
+            <p class="mt-2 text-sm text-red-600">{{ lookupError() }}</p>
+          }
+        </div>
+
+        <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+          <h2 class="font-display text-base font-medium text-bk-dark">No slip to scan?</h2>
+          <p class="mt-1 text-xs text-bk-text/50">Start a walk-in / counter order instead.</p>
+          <button
+            type="button"
+            (click)="startWalkInOrder()"
+            class="mt-3 w-full rounded-full border border-bk-primary/25 py-2.5 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+          >
+            Start walk-in order
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+      <div class="flex flex-col gap-6 lg:col-span-2">
+        <div class="rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-lg font-medium text-bk-dark">
+              @if (activeOrderNumber() !== null) {
+                Order No. {{ activeOrderNumber() }}
+              } @else {
+                Walk-in order
+              }
+            </h2>
+            <div class="flex items-center gap-2">
+              @if (activeOrderNumber() !== null) {
+                @if (completedOrders().has(activeOrderNumber()!)) {
+                  <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Completed</span>
+                } @else {
+                  <span class="rounded-full bg-bk-accent/20 px-3 py-1 text-xs font-semibold text-bk-primary">Pending</span>
+                }
+              }
+              @if (draftItems().length > 0) {
+                <button
+                  type="button"
+                  (click)="requestVoidOrder()"
+                  class="rounded-full border border-red-200 px-3 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                >
+                  Void order
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (draftItems().length === 0) {
+            <p class="mt-6 text-sm text-bk-text/50">No items yet — add something from the catalog.</p>
+          } @else {
+            <ul class="mt-4 flex flex-col divide-y divide-bk-primary/10">
+              @for (line of draftItems(); track line.code) {
+                <li class="flex items-center justify-between py-3 text-sm">
+                  <span>
+                    {{ line.name }}
+                    <span class="font-mono text-xs text-bk-text/40">({{ line.code }})</span>
+                  </span>
+                  <span class="flex items-center gap-4">
+                    <span class="flex items-center gap-2 rounded-full bg-bk-primary/5 px-2 py-1">
+                      <button type="button" (click)="requestDecrement(line.code)" class="flex h-6 w-6 items-center justify-center rounded-full text-bk-primary hover:bg-bk-primary/10">-</button>
+                      <span class="font-mono w-4 text-center">{{ line.quantity }}</span>
+                      <button type="button" (click)="incrementLine(line.code)" class="flex h-6 w-6 items-center justify-center rounded-full text-bk-primary hover:bg-bk-primary/10">+</button>
+                    </span>
+                    <span class="font-mono w-20 text-right">{{ line.price * line.quantity | currency:'PHP':'₱' }}</span>
+                    <button type="button" (click)="requestRemove(line.code)" class="text-bk-text/40 hover:text-red-600" aria-label="Remove item">
+                      <mat-icon class="!text-[18px]">close</mat-icon>
+                    </button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <div class="rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-base font-medium text-bk-dark">Add item</h2>
+          </div>
+          <input
+            type="search"
+            placeholder="Search product name or code..."
+            [value]="walkInSearch()"
+            (input)="walkInSearch.set($any($event.target).value)"
+            class="mt-3 w-full rounded-full border border-bk-primary/15 px-4 py-2 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+          />
+          <div class="mt-3 grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+            @for (product of filteredCatalog(); track product.id) {
+              <button
+                type="button"
+                (click)="addProduct(product)"
+                class="flex items-center justify-between rounded-bk-sm border border-bk-primary/10 px-3 py-2 text-left text-sm hover:bg-bk-primary/5"
+              >
+                <span>
+                  {{ product.name }}
+                  <span class="block font-mono text-[11px] text-bk-text/40">{{ product.code }}</span>
+                </span>
+                <span class="font-mono text-xs text-bk-primary">{{ product.price | currency:'PHP':'₱' }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <aside class="h-fit rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+        <h2 class="font-display text-lg font-medium text-bk-dark">Payment</h2>
+
+        <div class="mt-4 flex justify-between text-base font-semibold text-bk-dark">
+          <span>Total</span>
+          <span class="font-mono">{{ subtotal() | currency:'PHP':'₱' }}</span>
+        </div>
+
+        <label class="mt-5 block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Cash received</span>
+          <input
+            type="number"
+            min="0"
+            (input)="setCashReceived($any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+          />
+        </label>
+
+        @if (change() !== null) {
+          <div class="mt-3 flex justify-between text-sm">
+            <span class="text-bk-text/60">{{ change()! < 0 ? 'Short by' : 'Change due' }}</span>
+            <span class="font-mono" [class.text-red-600]="change()! < 0">
+              {{ (change()! < 0 ? -change()! : change()!) | currency:'PHP':'₱' }}
+            </span>
+          </div>
+        }
+
+        <button
+          type="button"
+          (click)="completeOrder()"
+          [disabled]="draftItems().length === 0"
+          class="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-bk-primary py-3 text-sm font-semibold text-bk-bg hover:scale-[1.02] disabled:opacity-50"
+        >
+          <mat-icon class="!text-[18px]">check_circle</mat-icon>
+          Complete order
+        </button>
+
+        <button
+          type="button"
+          (click)="newTransaction()"
+          class="mt-3 w-full rounded-full border border-bk-primary/25 py-3 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+        >
+          New transaction
+        </button>
+      </aside>
+    </div>
+  }
+</section>
+
+@if (pendingAction()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-bk-dark/50 px-6">
+    <div class="w-full max-w-sm rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card-hover)]">
+      <h2 class="font-display text-lg font-medium text-bk-dark">Manager verification required</h2>
+      <p class="mt-1 text-sm text-bk-text/60">
+        @switch (pendingAction()!.kind) {
+          @case ('decrement') { Reducing an item's quantity needs a manager to confirm. }
+          @case ('remove') { Removing an item needs a manager to confirm. }
+          @case ('void') { Voiding this order needs a manager to confirm. }
+        }
+      </p>
+
+      <div
+        #verifyScannerEl
+        id="bk-verify-scanner"
+        class="mt-4 aspect-square w-full overflow-hidden rounded-bk-sm bg-bk-dark/5"
+      ></div>
+
+      @if (verifyCameraError()) {
+        <p class="mt-2 text-sm text-red-600">{{ verifyCameraError() }}</p>
+      }
+
+      <div class="mt-3 flex gap-2">
+        @if (!verifyCameraActive()) {
+          <button
+            type="button"
+            (click)="startVerifyCamera()"
+            class="flex flex-1 items-center justify-center gap-2 rounded-full bg-bk-primary py-2.5 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+          >
+            <mat-icon class="!text-[18px]">qr_code_scanner</mat-icon>
+            Scan manager QR
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="stopVerifyCamera()"
+            class="flex-1 rounded-full border border-bk-primary/25 py-2.5 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+          >
+            Stop camera
+          </button>
+        }
+      </div>
+
+      <div class="mt-4">
+        <label class="block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Or type the manager code</span>
+          <input
+            type="text"
+            [value]="verifyManualCode()"
+            (input)="verifyManualCode.set($any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+          />
+        </label>
+        <button
+          type="button"
+          (click)="submitVerifyManualCode()"
+          class="mt-2 w-full rounded-full border border-bk-primary/25 py-2.5 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+        >
+          Verify code
+        </button>
+      </div>
+
+      <button
+        type="button"
+        (click)="cancelVerification()"
+        class="mt-4 w-full text-center text-sm font-medium text-bk-text/50 hover:text-bk-text"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+}
+
+@if (completedReceipt()) {
+  <div class="fixed inset-0 z-[70] flex items-center justify-center bg-bk-dark/50 px-6">
+    <div class="w-full max-w-sm rounded-bk bg-bk-card p-8 text-center shadow-[var(--bk-shadow-card-hover)]">
+      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600">
+        <mat-icon class="!text-3xl">check_circle</mat-icon>
+      </span>
+
+      <h2 class="font-display mt-4 text-xl font-medium text-bk-dark">Order completed</h2>
+      <p class="mt-1 text-sm text-bk-text/60">
+        @if (completedReceipt()!.orderNumber !== null) {
+          Order No. {{ completedReceipt()!.orderNumber }}
+        } @else {
+          Walk-in order
+        }
+        &middot; {{ completedReceipt()!.subtotal | currency:'PHP':'₱' }}
+      </p>
+
+      <div class="mt-6 flex flex-col gap-3">
+        <button
+          type="button"
+          (click)="printReceipt()"
+          class="flex items-center justify-center gap-2 rounded-full bg-bk-primary py-3 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+        >
+          <mat-icon class="!text-[18px]">print</mat-icon>
+          Print receipt
+        </button>
+        <button
+          type="button"
+          (click)="closeSuccessModal()"
+          class="rounded-full border border-bk-primary/25 py-3 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Printable receipt: hidden on screen, shown only via print CSS in styles.scss.
+     Reads from the completedReceipt snapshot so it survives the POS resetting
+     itself for the next transaction. -->
+@if (completedReceipt()) {
+  <div class="bk-receipt">
+    <div style="text-align:center; margin-bottom:8px;">
+      <div style="font-weight:700; font-size:16px;">Brew's Ko</div>
+      <div style="font-size:11px;">Official Receipt</div>
+    </div>
+    <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+    <div style="font-size:12px;">
+      @if (completedReceipt()!.orderNumber !== null) {
+        Order No. {{ completedReceipt()!.orderNumber }}
+      } @else {
+        Walk-in order
+      }
+    </div>
+    <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+    @for (line of completedReceipt()!.items; track line.code) {
+      <div style="display:flex; justify-content:space-between; font-size:12px;">
+        <span>{{ line.name }} x{{ line.quantity }}</span>
+        <span>{{ line.price * line.quantity | currency:'PHP':'₱' }}</span>
+      </div>
+    }
+    <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+    <div style="display:flex; justify-content:space-between; font-weight:700; font-size:13px;">
+      <span>Total</span>
+      <span>{{ completedReceipt()!.subtotal | currency:'PHP':'₱' }}</span>
+    </div>
+    @if (completedReceipt()!.cashReceived !== null) {
+      <div style="display:flex; justify-content:space-between; font-size:12px;">
+        <span>Cash</span>
+        <span>{{ completedReceipt()!.cashReceived! | currency:'PHP':'₱' }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px;">
+        <span>Change</span>
+        <span>{{ (completedReceipt()!.change! < 0 ? 0 : completedReceipt()!.change!) | currency:'PHP':'₱' }}</span>
+      </div>
+    }
+    <div style="border-top:1px dashed #000; margin:6px 0;"></div>
+    <div style="text-align:center; font-size:11px;">Thank you!</div>
+  </div>
+}

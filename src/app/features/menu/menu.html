@@ -1,0 +1,52 @@
+<section class="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+  <div class="max-w-2xl">
+    <span class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-bk-secondary">Full menu</span>
+    <h1 class="font-display mt-2 text-4xl font-medium text-bk-dark">Everything we brew and bake</h1>
+    <p class="mt-3 text-base leading-relaxed text-bk-text/70">
+      Browse by category, search for something specific, and add it straight to your cart.
+    </p>
+  </div>
+
+  <div class="mt-8 flex flex-col gap-4">
+    <div class="relative max-w-md">
+      <input
+        type="search"
+        placeholder="Search the menu..."
+        (input)="onSearch($any($event.target).value)"
+        class="w-full rounded-full border border-bk-primary/15 bg-bk-card px-5 py-3 text-sm text-bk-text
+               outline-none transition-shadow focus:shadow-[var(--bk-shadow-card)]"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="setCategory('All')"
+        [class]="activeCategory() === 'All' ? 'bg-bk-primary text-bk-bg' : 'bg-bk-primary/5 text-bk-text/70 hover:bg-bk-primary/10'"
+        class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
+      >
+        All
+      </button>
+      @for (category of categories(); track category) {
+        <button
+          type="button"
+          (click)="setCategory(category)"
+          [class]="activeCategory() === category ? 'bg-bk-primary text-bk-bg' : 'bg-bk-primary/5 text-bk-text/70 hover:bg-bk-primary/10'"
+          class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" (addToCart)="onAddToCart($event)" />
+    } @empty {
+      <p class="col-span-full py-12 text-center text-sm text-bk-text/60">
+        Nothing matches that search. Try a different keyword or category.
+      </p>
+    }
+  </div>
+</section>

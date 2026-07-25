@@ -1,0 +1,77 @@
+<section class="mx-auto max-w-3xl px-6 py-12 sm:px-8">
+  @if (!placedOrder()) {
+    <h1 class="font-display text-4xl font-medium text-bk-dark">Order slip</h1>
+    <p class="mt-2 text-sm text-bk-text/60">
+      Review your order, then generate a slip with a QR code to show the cashier.
+    </p>
+
+    @if (cart.items().length === 0) {
+      <div class="mt-10 rounded-bk bg-bk-card p-10 text-center shadow-[var(--bk-shadow-card)]">
+        <p class="text-bk-text/60">Your cart is empty — add something from the menu first.</p>
+        <a routerLink="/menu" class="mt-4 inline-block rounded-full bg-bk-primary px-6 py-3 text-sm font-semibold text-bk-bg hover:scale-105">
+          Browse the menu
+        </a>
+      </div>
+    } @else {
+      <div class="mt-8 rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+        <ul class="flex flex-col divide-y divide-bk-primary/10">
+          @for (line of cart.items(); track line.product.id) {
+            <li class="flex items-center justify-between py-3 text-sm">
+              <span>
+                {{ line.product.name }}
+                <span class="font-mono text-xs text-bk-text/40">({{ line.product.code }})</span>
+              </span>
+              <span class="flex items-center gap-4">
+                <span class="font-mono text-bk-text/60">&times;{{ line.quantity }}</span>
+                <span class="font-mono w-20 text-right">{{ line.product.price * line.quantity | currency:'PHP':'₱' }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+
+        <div class="mt-4 flex justify-between border-t border-bk-primary/10 pt-4 text-base font-semibold text-bk-dark">
+          <span>Total</span>
+          <span class="font-mono">{{ cart.subtotal() | currency:'PHP':'₱' }}</span>
+        </div>
+
+        <button
+          type="button"
+          (click)="generateSlip()"
+          [disabled]="generating()"
+          class="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-bk-primary py-3.5 text-sm font-semibold text-bk-bg transition-transform hover:scale-[1.02] disabled:opacity-60"
+        >
+          <mat-icon class="!text-[18px]">receipt_long</mat-icon>
+          Print Order Slip
+        </button>
+      </div>
+    }
+  } @else {
+    <div class="mx-auto max-w-md text-center">
+      <h1 class="font-display text-2xl font-medium text-bk-dark">Order slip No. {{ placedOrder()!.order_number }}</h1>
+      <p class="mt-1 text-sm text-bk-text/60">
+        Show the QR code below to the cashier, or download it to keep on your phone.
+      </p>
+
+      <div class="mt-6 overflow-hidden rounded-bk shadow-[var(--bk-shadow-card-hover)]">
+        <canvas #slipCanvas class="w-full"></canvas>
+      </div>
+
+      <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          (click)="downloadSlip()"
+          class="flex flex-1 items-center justify-center gap-2 rounded-full bg-bk-primary py-3 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+        >
+          <mat-icon class="!text-[18px]">download</mat-icon>
+          Download as image
+        </button>
+        <a
+          routerLink="/menu"
+          class="flex-1 rounded-full border border-bk-primary/25 py-3 text-center text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+        >
+          Start a new order
+        </a>
+      </div>
+    </div>
+  }
+</section>

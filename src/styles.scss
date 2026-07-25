@@ -1,0 +1,163 @@
+// Include theming for Angular Material with `mat.theme()`.
+@use '@angular/material' as mat;
+@use "tailwindcss";
+
+// ---------------------------------------------------------------------------
+// Brew's Ko design tokens
+// ---------------------------------------------------------------------------
+:root {
+  --bk-primary: #4E342E;
+  --bk-primary-rgb: 78, 52, 46;
+  --bk-secondary: #6F4E37;
+  --bk-accent: #C49A6C;
+  --bk-accent-rgb: 196, 154, 108;
+  --bk-bg: #F7F3EF;
+  --bk-dark: #2E1F1A;
+  --bk-text: #3B2F2F;
+  --bk-card: #FFFFFF;
+
+  --bk-border: rgba(78, 52, 46, 0.10);
+  --bk-muted: rgba(59, 47, 47, 0.62);
+
+  --bk-radius: 20px;
+  --bk-radius-sm: 12px;
+  --bk-shadow-card: 0 1px 2px rgba(46, 31, 26, 0.04), 0 8px 24px rgba(46, 31, 26, 0.08);
+  --bk-shadow-card-hover: 0 4px 10px rgba(46, 31, 26, 0.08), 0 20px 40px rgba(46, 31, 26, 0.14);
+
+  --bk-font-display: 'Fraunces', 'Georgia', serif;
+  --bk-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --bk-font-mono: 'IBM Plex Mono', 'SFMono-Regular', monospace;
+}
+
+@theme {
+  --color-bk-primary: #4E342E;
+  --color-bk-secondary: #6F4E37;
+  --color-bk-accent: #C49A6C;
+  --color-bk-bg: #F7F3EF;
+  --color-bk-dark: #2E1F1A;
+  --color-bk-text: #3B2F2F;
+  --color-bk-card: #FFFFFF;
+
+  --radius-bk: 20px;
+  --radius-bk-sm: 12px;
+
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', monospace;
+}
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$orange-palette,
+      tertiary: mat.$rose-palette,
+    ),
+    typography: (
+      plain-family: 'Plus Jakarta Sans',
+      brand-family: 'Fraunces',
+      bold-weight: 700,
+      medium-weight: 500,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bk-bg);
+  color: var(--bk-text);
+  font-family: var(--bk-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--bk-font-display);
+  color: var(--bk-dark);
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.bk-glass {
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.bk-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(78, 52, 46, 0.08);
+  border-radius: var(--bk-radius-sm);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation: bk-shimmer 1.4s infinite;
+  }
+}
+
+@keyframes bk-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.bk-snackbar {
+  &.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+    background-color: var(--bk-dark) !important;
+    border-radius: var(--bk-radius-sm) !important;
+  }
+  .mdc-snackbar__label {
+    color: var(--bk-bg) !important;
+  }
+  .mat-mdc-snack-bar-action {
+    color: var(--bk-accent) !important;
+  }
+}
+
+// POS receipt — hidden on screen, only shown when printing.
+.bk-receipt {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .bk-receipt,
+  .bk-receipt * {
+    visibility: visible;
+  }
+  .bk-receipt {
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    font-family: var(--bk-font-mono);
+    color: #000;
+  }
+}

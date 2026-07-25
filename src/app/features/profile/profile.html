@@ -1,0 +1,136 @@
+<section class="mx-auto max-w-2xl px-6 py-12 sm:px-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <span class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-bk-secondary">{{ account()?.role }}</span>
+      <h1 class="font-display mt-1 text-3xl font-medium text-bk-dark">My profile</h1>
+    </div>
+    <button
+      type="button"
+      (click)="logout()"
+      class="rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5"
+    >
+      Log out
+    </button>
+  </div>
+
+  <div class="mt-8 rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+    <div class="flex items-center gap-5">
+      <div class="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-bk-primary/10">
+        @if (photoPreview()) {
+          <img [src]="photoPreview()" alt="Profile photo" class="h-full w-full object-cover" />
+        } @else {
+          <span class="flex h-full w-full items-center justify-center text-bk-primary">
+            <mat-icon class="!text-3xl">person</mat-icon>
+          </span>
+        }
+      </div>
+
+      <div>
+        <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5">
+          <mat-icon class="!text-[18px]">photo_camera</mat-icon>
+          Upload photo
+          <input type="file" accept="image/*" class="hidden" (change)="onPhotoSelected($event)" />
+        </label>
+        <p class="mt-1 text-xs text-bk-text/50">Username: <span class="font-mono">{{ account()?.username }}</span></p>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm">
+        <span class="mb-1.5 block font-medium text-bk-text/80">First name</span>
+        <input
+          type="text"
+          [value]="firstName()"
+          (input)="firstName.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+        />
+      </label>
+
+      <label class="block text-sm">
+        <span class="mb-1.5 block font-medium text-bk-text/80">Last name</span>
+        <input
+          type="text"
+          [value]="lastName()"
+          (input)="lastName.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+        />
+      </label>
+
+      <label class="block text-sm sm:col-span-2">
+        <span class="mb-1.5 block font-medium text-bk-text/80">Position</span>
+        <input
+          type="text"
+          [value]="position()"
+          (input)="position.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+        />
+      </label>
+
+      <label class="block text-sm sm:col-span-2">
+        <span class="mb-1.5 block font-medium text-bk-text/80">Address</span>
+        <input
+          type="text"
+          [value]="address()"
+          (input)="address.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+        />
+      </label>
+
+      <label class="block text-sm">
+        <span class="mb-1.5 block font-medium text-bk-text/80">Contact number</span>
+        <input
+          type="tel"
+          [value]="contactNumber()"
+          (input)="contactNumber.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none focus:shadow-[var(--bk-shadow-card)]"
+        />
+      </label>
+    </div>
+
+    <button
+      type="button"
+      (click)="saveProfile()"
+      class="mt-6 rounded-full bg-bk-primary px-6 py-3 text-sm font-semibold text-bk-bg hover:scale-105"
+    >
+      Save changes
+    </button>
+  </div>
+
+  <div class="mt-6 rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card)]">
+    <h2 class="font-display text-lg font-medium text-bk-dark">My login QR</h2>
+    <p class="mt-1 text-sm text-bk-text/60">
+      Generate a personal QR code — use it to sign in with "Scan QR Login" instead of a
+      password, or for manager verification at the cashier POS.
+    </p>
+
+    @if (qrDataUrl()) {
+      <img [src]="qrDataUrl()" alt="Employee QR code" class="mx-auto mt-5 h-48 w-48 rounded-bk-sm" />
+    }
+
+    <div class="mt-4 flex gap-3">
+      <button
+        type="button"
+        (click)="generateQr()"
+        class="flex flex-1 items-center justify-center gap-2 rounded-full bg-bk-primary py-2.5 text-sm font-semibold text-bk-bg hover:scale-[1.02]"
+      >
+        <mat-icon class="!text-[18px]">qr_code_2</mat-icon>
+        {{ qrDataUrl() ? 'Regenerate QR' : 'Generate QR' }}
+      </button>
+      @if (qrDataUrl()) {
+        <button
+          type="button"
+          (click)="downloadQr()"
+          class="flex-1 rounded-full border border-bk-primary/25 py-2.5 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5"
+        >
+          Download
+        </button>
+      }
+    </div>
+
+    @if (qrDataUrl()) {
+      <p class="mt-3 text-xs text-bk-text/50">
+        Regenerating replaces your old QR — any previously downloaded copy will stop working.
+      </p>
+    }
+  </div>
+</section>

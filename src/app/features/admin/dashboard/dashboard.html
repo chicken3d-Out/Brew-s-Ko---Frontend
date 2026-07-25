@@ -1,0 +1,164 @@
+<section class="mx-auto max-w-6xl px-6 py-10 sm:px-8">
+  <div class="flex items-center justify-between">
+    <div>
+      <span class="font-mono text-xs font-medium uppercase tracking-[0.18em] text-bk-secondary">Admin</span>
+      <h1 class="font-display mt-1 text-3xl font-medium text-bk-dark">{{ auth.currentUser()?.display_name }}</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <a routerLink="/profile" class="rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5">My Profile</a>
+      <button type="button" (click)="logout()" class="rounded-full border border-bk-primary/25 px-4 py-2 text-sm font-medium text-bk-primary hover:bg-bk-primary/5">Log out</button>
+    </div>
+  </div>
+
+  <div class="mt-6 flex gap-1 rounded-full bg-bk-primary/5 p-1 w-fit">
+    <button type="button" (click)="setTab('stats')" class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
+      [class]="tab() === 'stats' ? 'bg-bk-primary text-bk-bg' : 'text-bk-text/70 hover:bg-bk-primary/10'">Stats</button>
+    <button type="button" (click)="setTab('employees')" class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
+      [class]="tab() === 'employees' ? 'bg-bk-primary text-bk-bg' : 'text-bk-text/70 hover:bg-bk-primary/10'">Employees</button>
+  </div>
+
+  <div [class.hidden]="tab() !== 'stats'">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+        <p class="text-xs uppercase tracking-wide text-bk-text/50">Total revenue (all time)</p>
+        <p class="font-display mt-1 text-2xl font-medium text-bk-dark">₱{{ (stats()?.total_revenue ?? 0).toFixed(2) }}</p>
+      </div>
+      <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+        <p class="text-xs uppercase tracking-wide text-bk-text/50">Total completed orders</p>
+        <p class="font-display mt-1 text-2xl font-medium text-bk-dark">{{ stats()?.total_orders ?? 0 }}</p>
+      </div>
+    </div>
+
+    <div class="mt-6 rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+      <h2 class="font-display text-base font-medium text-bk-dark">Daily sales (last 14 days)</h2>
+      <div class="mt-3"><canvas #dailyCanvas height="90"></canvas></div>
+    </div>
+
+    <div class="mt-6 grid gap-4 lg:grid-cols-2">
+      <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+        <h2 class="font-display text-base font-medium text-bk-dark">Monthly sales (last 12 months)</h2>
+        <div class="mt-3"><canvas #monthlyCanvas height="140"></canvas></div>
+      </div>
+      <div class="rounded-bk bg-bk-card p-5 shadow-[var(--bk-shadow-card)]">
+        <h2 class="font-display text-base font-medium text-bk-dark">Yearly sales trend</h2>
+        <div class="mt-3"><canvas #yearlyCanvas height="140"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  @if (tab() === 'employees') {
+    <div class="mt-6 flex items-center justify-between">
+      <h2 class="font-display text-lg font-medium text-bk-dark">Employee accounts</h2>
+      <button type="button" (click)="openCreateAccount()" class="rounded-full bg-bk-primary px-5 py-2.5 text-sm font-semibold text-bk-bg hover:scale-105">
+        + Create account
+      </button>
+    </div>
+
+    <div class="mt-4 overflow-x-auto rounded-bk bg-bk-card shadow-[var(--bk-shadow-card)]">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-bk-primary/10 text-xs uppercase tracking-wide text-bk-text/50">
+          <tr>
+            <th class="px-4 py-3">Name</th>
+            <th class="px-4 py-3">Username</th>
+            <th class="px-4 py-3">Role</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-bk-primary/5">
+          @for (account of accounts(); track account.id) {
+            <tr>
+              <td class="px-4 py-3">{{ account.first_name }} {{ account.last_name }}</td>
+              <td class="px-4 py-3 font-mono text-xs">{{ account.username }}</td>
+              <td class="px-4 py-3">{{ account.role }}</td>
+              <td class="px-4 py-3">
+                <button
+                  type="button"
+                  (click)="toggleActive(account)"
+                  class="rounded-full px-3 py-1 text-xs font-semibold"
+                  [class]="account.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'"
+                >
+                  {{ account.is_active ? 'Active' : 'Disabled' }}
+                </button>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" (click)="openResetPassword(account.id)" class="text-bk-primary hover:underline">Reset password</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (showAccountForm()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-bk-dark/50 px-6">
+    <div class="w-full max-w-md rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card-hover)]">
+      <h2 class="font-display text-lg font-medium text-bk-dark">Create employee account</h2>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">First name</span>
+          <input type="text" [value]="form().firstName" (input)="updateForm('firstName', $any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none" />
+        </label>
+        <label class="block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Last name</span>
+          <input type="text" [value]="form().lastName" (input)="updateForm('lastName', $any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none" />
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Position</span>
+          <input type="text" [value]="form().position" (input)="updateForm('position', $any($event.target).value)"
+            placeholder="e.g. Shift Cashier"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none" />
+        </label>
+        <label class="block text-sm sm:col-span-2">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Role</span>
+          <select [value]="form().role" (change)="updateForm('role', $any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none">
+            <option value="CASHIER">Cashier</option>
+            <option value="MANAGER">Manager</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </label>
+        <label class="block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Username</span>
+          <input type="text" [value]="form().username" (input)="updateForm('username', $any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none font-mono" />
+        </label>
+        <label class="block text-sm">
+          <span class="mb-1.5 block font-medium text-bk-text/80">Password</span>
+          <input type="text" [value]="form().password" (input)="updateForm('password', $any($event.target).value)"
+            class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none font-mono" />
+        </label>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button type="button" (click)="createAccount()" class="flex-1 rounded-full bg-bk-primary py-3 text-sm font-semibold text-bk-bg hover:scale-[1.02]">Create</button>
+        <button type="button" (click)="closeAccountForm()" class="flex-1 rounded-full border border-bk-primary/25 py-3 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (resettingId()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center bg-bk-dark/50 px-6">
+    <div class="w-full max-w-sm rounded-bk bg-bk-card p-6 shadow-[var(--bk-shadow-card-hover)]">
+      <h2 class="font-display text-lg font-medium text-bk-dark">Reset password</h2>
+      <p class="mt-1 text-sm text-bk-text/60">Employee ID <span class="font-mono">{{ resettingId() }}</span></p>
+
+      <label class="mt-4 block text-sm">
+        <span class="mb-1.5 block font-medium text-bk-text/80">New password</span>
+        <input type="text" [value]="resetPasswordValue()" (input)="resetPasswordValue.set($any($event.target).value)"
+          class="w-full rounded-bk-sm border border-bk-primary/15 px-4 py-2.5 text-sm outline-none font-mono" />
+      </label>
+
+      <div class="mt-6 flex gap-3">
+        <button type="button" (click)="confirmResetPassword()" class="flex-1 rounded-full bg-bk-primary py-3 text-sm font-semibold text-bk-bg hover:scale-[1.02]">Save</button>
+        <button type="button" (click)="resettingId.set(null)" class="flex-1 rounded-full border border-bk-primary/25 py-3 text-sm font-semibold text-bk-primary hover:bg-bk-primary/5">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

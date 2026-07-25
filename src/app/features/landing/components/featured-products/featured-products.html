@@ -1,0 +1,30 @@
+<section id="best-sellers" class="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:py-20">
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <app-section-heading
+      eyebrow="On the menu"
+      title="Crowd favorites, brewed daily"
+      subtitle="From house classics to what everyone's ordering this week."
+    />
+
+    <div class="flex gap-1 rounded-full bg-bk-primary/5 p-1">
+      @for (tab of tabs; track tab.key) {
+        <button
+          type="button"
+          (click)="setFilter(tab.key)"
+          class="rounded-full px-4 py-2 text-sm font-medium transition-colors"
+          [class]="filter() === tab.key ? 'bg-bk-primary text-bk-bg' : 'text-bk-text/70 hover:text-bk-primary'"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" (addToCart)="onAddToCart($event)" />
+    } @empty {
+      <p class="col-span-full text-sm text-bk-text/60">No products in this category yet.</p>
+    }
+  </div>
+</section>
